@@ -9,7 +9,7 @@ use Illuminate\Support\ServiceProvider;
 
 class HueFoldServiceProvider extends ServiceProvider
 {
-    public const VERSION = '0.3.0';
+    public const VERSION = '0.3.1';
 
     public function register(): void
     {
