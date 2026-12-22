@@ -9,7 +9,7 @@ use Illuminate\Support\ServiceProvider;
 
 class HueFoldServiceProvider extends ServiceProvider
 {
-    public const VERSION = '0.2.0';
+    public const VERSION = '0.3.0';
 
     public function register(): void
     {
@@ -24,6 +24,12 @@ class HueFoldServiceProvider extends ServiceProvider
         $this->loadMigrationsFrom(__DIR__.'/../database/migrations');
         $this->loadViewsFrom(__DIR__.'/../resources/views', 'huefold');
         Blade::anonymousComponentPath(__DIR__.'/../resources/views/components', 'huefold');
+        $this->publishes([Editor::directory() => public_path('vendor/huefold-editor')], 'huefold-editor');
+
+        // The document editor's script and stylesheet for <x-huefold::editor> (cached for a year; the URL carries ?v=).
+        Route::get('huefold/editor/{file}', fn (string $file) => Editor::response($file))
+            ->where('file', 'huefold-editor\\.(js|css)')
+            ->name('huefold.editor.asset');
 
         // No session, cookies or CSRF: HueFold signs every delivery instead.
         Route::post((string) config('huefold.webhook_path', 'huefold/webhooks'), WebhookController::class)

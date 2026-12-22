@@ -57,6 +57,30 @@ Unpublished posts keep their row with `status = unpublished`; show a 404 or 410 
 The post HTML is rendered by HueFold from the approved Documents release (paragraphs,
 headings, lists, quotes, tables, pictures). Pictures are served from HueFold while the post is live.
 
+## The HueFold editor in your forms (0.3.0)
+
+HueFold's document editor ([@huefold/editor](https://www.npmjs.com/package/@huefold/editor)) in
+place of a textarea. No API key needed: it runs in the browser.
+
+```blade
+<form method="post" action="{{ route('posts.store') }}">
+    @csrf
+    <x-huefold::editor name="content" :value="old('content', $post->content ?? '')" label="Post content" />
+</form>
+```
+
+- The textarea stays the form field: the editor writes its HTML into it on every change, so
+  validation, `old()` and saving work as with any textarea.
+- Content the editor would partly drop (images, embeds, unknown wrappers, classes) keeps the
+  plain textarea, with a short note; nothing is changed.
+- Options: `toolbar="studio|classic|none"`, `theme="light|dark|auto"`, `:notice="false"`; other
+  attributes (`id`, `class`, `required` …) go on the textarea.
+- The script and stylesheet load once per page from the package's route `/huefold/editor/…`
+  (cached for a year; the URL changes with each release). To serve them yourself, run
+  `php artisan vendor:publish --tag=huefold-editor` and set `HUEFOLD_EDITOR_ASSET_URL=/vendor/huefold-editor`.
+- Clean the HTML before you show it, as with any rich-text field (for example with
+  `mews/purifier`): the editor writes safe markup, but a form can be posted without it.
+
 ## Use the HueFold API from your server (0.2.0)
 
 `HueFold\Laravel\Client` calls the developer API with your secret key (`HUEFOLD_API_KEY`).

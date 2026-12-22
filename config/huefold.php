@@ -35,4 +35,10 @@ return [
 
     // Refuse deliveries signed longer ago than this (replays).
     'tolerance_seconds' => 300,
+
+    // <x-huefold::editor>: leave empty to serve the editor's files from the package's own route, or
+    // give the folder they are published to (php artisan vendor:publish --tag=huefold-editor), or a CDN.
+    'editor' => [
+        'asset_url' => env('HUEFOLD_EDITOR_ASSET_URL'),
+    ],
 ];
