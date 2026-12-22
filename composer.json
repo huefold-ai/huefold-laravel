@@ -1,0 +1,25 @@
+{
+    "name": "huefold/laravel",
+    "description": "HueFold for Laravel: the design API client, Connect with HueFold (OAuth and MCP tools), published posts and content checks.",
+    "type": "library",
+    "license": "MIT",
+    "homepage": "https://huefold.com/developers",
+    "require": {
+        "php": "^8.2",
+        "illuminate/support": "^11.0|^12.0",
+        "illuminate/http": "^11.0|^12.0",
+        "illuminate/database": "^11.0|^12.0"
+    },
+    "autoload": {
+        "psr-4": {
+            "HueFold\\Laravel\\": "src/"
+        }
+    },
+    "extra": {
+        "laravel": {
+            "providers": [
+                "HueFold\\Laravel\\HueFoldServiceProvider"
+            ]
+        }
+    }
+}
