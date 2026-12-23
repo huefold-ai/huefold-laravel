@@ -20,6 +20,21 @@ class Client
 {
     private const RETRY_STATUS = [429, 502, 503, 504];
 
+    private bool $repeatsTimeouts = true;
+
+    /**
+     * For web requests that must stay short: a call HueFold is still working on after
+     * `huefold.timeout` seconds ends with the error code `timeout` instead of being sent again at
+     * once. Send it again later with the same idempotency key to pick the work up.
+     */
+    public function leavingTimeouts(): static
+    {
+        $client = clone $this;
+        $client->repeatsTimeouts = false;
+
+        return $client;
+    }
+
     public function designs(): Designs
     {
         return new Designs($this);
@@ -102,6 +117,11 @@ class Client
                     default => $pending->withQueryParameters($query)->send($method, $url, ['json' => $body ?? (object) []]),
                 };
             } catch (ConnectionException $exception) {
+                // cURL 28: connected, or tried to, and no answer in time.
+                $timedOut = str_contains($exception->getMessage(), 'cURL error 28');
+                if ($timedOut && $safe && ! $this->repeatsTimeouts) {
+                    throw new HueFoldException('HueFold is still working on it.', 0, 'timeout');
+                }
                 if ($safe && $attempt < $tries) {
                     usleep($this->backoff($attempt));
 

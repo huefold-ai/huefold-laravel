@@ -41,4 +41,37 @@ return [
     'editor' => [
         'asset_url' => env('HUEFOLD_EDITOR_ASSET_URL'),
     ],
+
+    // <x-huefold::autopilot article="post">: HueFold writes the fields of your own article form.
+    // `php artisan huefold:autopilot-config "App\Models\Post"` prints a starting block.
+    'autopilot' => [
+        // Who may call it: your own login. The article's `can` is checked as well.
+        'middleware' => ['web', 'auth'],
+        // How many times one person may press Write in 24 hours; null for no limit of your own.
+        'daily_runs' => 100,
+        'articles' => [
+            // 'post' => [
+            //     'model' => App\Models\Post::class,
+            //     'can' => 'create',          // policy ability; false allows any signed-in person
+            //     'site' => 'A blog with practical guides for home cooks.',
+            //     'language' => 'en',
+            //     'text_model' => null,       // null: HueFold's default text model
+            //     'fields' => [
+            //         'title' => ['type' => 'title'],
+            //         'slug' => ['type' => 'slug', 'from' => 'title'],
+            //         'content' => ['type' => 'html'],
+            //         'meta_description' => ['type' => 'meta_description', 'max' => 160],
+            //     ],
+            //     'relations' => [
+            //         'categories' => ['label' => 'name', 'pick' => 2],
+            //     ],
+            //     // Optional: the picture, for the file input with this name.
+            //     'image' => ['field' => 'thumbnail', 'width' => 1200, 'height' => 675, 'max_kb' => 2000, 'style' => 'Natural photo.'],
+            //     // Optional: "Check article" (needs the content-checks:run permission).
+            //     'url' => '/blog/{slug}',
+            //     // Optional: lets `php artisan huefold:article` save new articles, as drafts with these values.
+            //     'draft' => ['published_at' => null],
+            // ],
+        ],
+    ],
 ];

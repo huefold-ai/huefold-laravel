@@ -5,13 +5,14 @@ HueFold in your Laravel app:
 - make, edit and export designs with the HueFold API (`Client`),
 - let your users connect their own HueFold account to your app (`Connect`),
 - receive posts published from HueFold and show them with Blade components,
+- let HueFold write the fields of your own article form (`<x-huefold::autopilot>`),
 - run HueFold content checks on your pages.
 
 ## Install
 
 ```bash
 composer require huefold/laravel
-php artisan migrate            # creates huefold_posts
+php artisan migrate            # creates huefold_posts and the package's other tables
 ```
 
 In HueFold, go to **Settings → Developers → Sites**, add your site as **Laravel**, and give
@@ -80,6 +81,120 @@ place of a textarea. No API key needed: it runs in the browser.
   `php artisan vendor:publish --tag=huefold-editor` and set `HUEFOLD_EDITOR_ASSET_URL=/vendor/huefold-editor`.
 - Clean the HTML before you show it, as with any rich-text field (for example with
   `mews/purifier`): the editor writes safe markup, but a form can be posted without it.
+
+## Autopilot: HueFold writes your article form (0.6.0)
+
+A person types a topic, sees the price in credits, and HueFold writes every field you listed:
+title, slug, body, meta tags, categories. They review the suggestions, tick what they want, and the
+form is filled. **Nothing is saved until they press your own Save button**, so your validation,
+policies and image handling stay in charge.
+
+```bash
+php artisan migrate                                          # adds huefold_autopilot_runs
+php artisan huefold:autopilot-config "App\Models\Post"       # prints a starting config block
+```
+
+```php
+// config/huefold.php
+return [
+    'autopilot' => [
+        'middleware' => ['web', 'auth'],
+        'daily_runs' => 100,                       // per person in 24 hours; null for no limit
+        'articles' => [
+            'post' => [
+                'model' => App\Models\Post::class,
+                'can' => 'create',                 // policy ability; false allows any signed-in person
+                'site' => 'A blog with practical guides for home cooks.',
+                'fields' => [
+                    'title' => ['type' => 'title', 'max' => 90],
+                    'slug' => ['type' => 'slug', 'from' => 'title'],
+                    'content' => ['type' => 'html'],
+                    'meta_description' => ['type' => 'meta_description', 'max' => 160],
+                    'intro' => ['type' => 'text', 'max' => 300, 'instruction' => 'One warm sentence.'],
+                ],
+                'relations' => [
+                    'categories' => ['label' => 'name', 'pick' => 2],   // the column shown to people
+                ],
+            ],
+        ],
+    ],
+];
+```
+
+```blade
+<form method="post" action="{{ route('posts.store') }}">
+    @csrf
+    <x-huefold::autopilot article="post" />
+    … your fields: name="title", name="content", name="categories[]" …
+</form>
+```
+
+- Needs `HUEFOLD_API_KEY` with the `ai:read` and `ai:generate` permissions. The key stays on your
+  server; the page only talks to your own routes. Each run spends credits of that key's workspace.
+- Field names in the config are the `name` attributes of your form. Types: `title`, `slug`,
+  `subtitle`, `html`, `text`, `meta_title`, `meta_description`, `caption`, `keywords`.
+- Fields you do not list are never touched, and anything extra in the answer is dropped. Leave out
+  publishing switches and authors. Relations only pick rows that exist.
+- Fields that already have a value start unticked. A ✨ button beside each field writes just that one.
+- It fills plain inputs, the HueFold editor, TinyMCE, selects, Tom Select, Select2 and Choices.js.
+  For another widget, listen for `huefold:autopilot-fill` on the field, use `event.detail.value` and
+  call `event.preventDefault()`.
+- The body comes back as headings, paragraphs, lists, quotes and bold or italic text only. AI can be
+  wrong: check facts before you publish, and clean the HTML on save as with any rich-text field.
+- For a new text, HueFold reads only the first part of a long existing post (a prompt holds 5,000
+  characters). Improve and Translate read all of it.
+- Options: `theme="light|dark|auto"`, `title="…"`, `form="#id"` when the panel is outside the form.
+- If you cache your config or routes, run `php artisan optimize:clear` after changing the config.
+
+### Improve or translate an article
+
+Choose **Improve what is here** or **Translate what is here** in the panel. A long body is worked on
+in parts of about 3,200 characters, up to 12, one generation each; the price covers all of them.
+Pictures, tables, embeds, code and anything inside a `<div>` are not sent and stay as they are, and
+links keep their address. A part that comes back damaged keeps its old text, and the panel says so.
+A translation fills the same form, so open a copy of the article first if you want to keep both.
+
+### Thumbnail
+
+```php
+'image' => [
+    'field' => 'thumbnail',                    // name of the form's <input type="file">
+    'width' => 1200, 'height' => 675, 'max_kb' => 2000,
+    'style' => 'Natural photo, daylight.',     // optional
+    'model' => null,                           // null = HueFold's default; or name one, such as 'gpt_image_1_mini'
+    'template' => [                            // optional: one of your HueFold templates
+        'id' => 'tpl_…',
+        'slots' => ['headline' => 'title', 'photo' => 'picture'],   // slot => field name, or 'picture'
+    ],
+],
+```
+
+- **Make a picture with AI** spends AI credits; the price is shown first. **Use my HueFold template**
+  makes a design and exports it by the rules of your HueFold plan. **Customize in HueFold** opens that
+  design (sign in to HueFold with access to the same workspace); **Refresh thumbnail** exports it again.
+- For templates the API key also needs permission to use templates, make designs and export them.
+- Pick a template whose headline has room for two or three lines. HueFold makes a long title smaller to
+  fit its box, down to 40% of the size; **Customize in HueFold** is where to change it.
+- The picture goes into your form's own file input, so your upload code runs as always. It is cut to
+  your size with PHP's GD extension; without GD it keeps the size HueFold made.
+
+### Check article
+
+Set `'url' => '/blog/{slug}'` to show a **Check article** button: HueFold's content checks on what the
+form holds now. It costs no credits and needs the `content-checks:run` permission.
+
+### From the console
+
+```bash
+php artisan huefold:article "How to quiet a room" --article=post      # one new draft
+php artisan huefold:fill post --field=meta_description                # how many are empty, and the price
+php artisan huefold:fill post --field=meta_description --apply        # write and save them
+```
+
+`huefold:article` needs `'draft' => ['published_at' => null]` (your own values) in the article's
+config, so it can never publish. `--show` prints instead of saving. `huefold:fill` never replaces a
+text and does not fill bodies or slugs. Both ask before spending; `--yes` skips the question. They save
+through your model, not your controller, so your form's validation does not run.
 
 ## Use the HueFold API from your server (0.2.0)
 

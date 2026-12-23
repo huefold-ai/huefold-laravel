@@ -1,14 +1,18 @@
 {
     "name": "huefold/laravel",
-    "description": "HueFold for Laravel: the design API client, Connect with HueFold (OAuth and MCP tools), published posts and content checks.",
+    "description": "HueFold for Laravel: the design API client, Connect with HueFold (OAuth and MCP tools), published posts, content checks, and Autopilot, which fills your own article form.",
     "type": "library",
     "license": "MIT",
     "homepage": "https://huefold.com/developers",
     "require": {
         "php": "^8.2",
+        "ext-dom": "*",
         "illuminate/support": "^11.0|^12.0",
         "illuminate/http": "^11.0|^12.0",
         "illuminate/database": "^11.0|^12.0"
+    },
+    "suggest": {
+        "ext-gd": "Lets Autopilot cut thumbnails to your size and make large ones smaller."
     },
     "autoload": {
         "psr-4": {
