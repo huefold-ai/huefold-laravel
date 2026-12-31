@@ -3,10 +3,27 @@
 namespace HueFold\Laravel;
 
 use HueFold\Laravel\Resources\Ai;
+use HueFold\Laravel\Resources\Audio;
 use HueFold\Laravel\Resources\BrandKits;
+use HueFold\Laravel\Resources\Boards;
+use HueFold\Laravel\Resources\Cartoons;
 use HueFold\Laravel\Resources\Designs;
+use HueFold\Laravel\Resources\Detectors;
+use HueFold\Laravel\Resources\Documents;
+use HueFold\Laravel\Resources\Erasers;
+use HueFold\Laravel\Resources\Fills;
+use HueFold\Laravel\Resources\Headshots;
+use HueFold\Laravel\Resources\MotionGraphics;
+use HueFold\Laravel\Resources\Notes;
+use HueFold\Laravel\Resources\Pdfs;
+use HueFold\Laravel\Resources\Presentations;
 use HueFold\Laravel\Resources\Renders;
+use HueFold\Laravel\Resources\Sheets;
+use HueFold\Laravel\Resources\StickyNotes;
+use HueFold\Laravel\Resources\Stories;
 use HueFold\Laravel\Resources\Templates;
+use HueFold\Laravel\Resources\ThreeD;
+use HueFold\Laravel\Resources\Video;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Http;
@@ -58,6 +75,105 @@ class Client
     public function brandKits(): BrandKits
     {
         return new BrandKits($this);
+    }
+
+    /** Clips on a design's timeline. Edited through the design's operations. */
+    public function video(): Video
+    {
+        return new Video($this);
+    }
+
+    /** A design's soundtrack. Edited through the design's operations. */
+    public function audio(): Audio
+    {
+        return new Audio($this);
+    }
+
+    /** Magic Eraser: take something out of a photo and repaint behind it. */
+    public function erasers(): Erasers
+    {
+        return new Erasers($this);
+    }
+
+    /** Magic Fill: put something into a photo, or extend one. */
+    public function fills(): Fills
+    {
+        return new Fills($this);
+    }
+
+    /** Headshot Studio: a professional portrait from an ordinary photo. */
+    public function headshots(): Headshots
+    {
+        return new Headshots($this);
+    }
+
+    /** The detectors: check a picture against a recipe. */
+    public function detectors(): Detectors
+    {
+        return new Detectors($this);
+    }
+
+    /** Cartoon Studio: a drawn version of a person, and poses of them. */
+    public function cartoons(): Cartoons
+    {
+        return new Cartoons($this);
+    }
+
+    /** 3D Element Studio. */
+    public function threeD(): ThreeD
+    {
+        return new ThreeD($this);
+    }
+
+    public function documents(): Documents
+    {
+        return new Documents($this);
+    }
+
+    public function sheets(): Sheets
+    {
+        return new Sheets($this);
+    }
+
+    public function presentations(): Presentations
+    {
+        return new Presentations($this);
+    }
+
+    /** Margin Notes. */
+    public function notes(): Notes
+    {
+        return new Notes($this);
+    }
+
+    /** Titles, lower thirds and animated marks, kept as recipes rather than video. */
+    public function motionGraphics(): MotionGraphics
+    {
+        return new MotionGraphics($this);
+    }
+
+    /** Story Studio: outline, build into a design's pages, then make the media. */
+    public function stories(): Stories
+    {
+        return new Stories($this);
+    }
+
+    /** PDF Studio: render a design, run the PDF tools, open a PDF as a design. */
+    public function pdfs(): Pdfs
+    {
+        return new Pdfs($this);
+    }
+
+    /** Sticky Notes Studio: styles, boards and notes on a design. */
+    public function stickyNotes(): StickyNotes
+    {
+        return new StickyNotes($this);
+    }
+
+    /** Whiteboards. They save against their own revision, not the operation log. */
+    public function boards(): Boards
+    {
+        return new Boards($this);
     }
 
     /** @param array{title: string, html: string, url: string, description?: string, kind?: string, indexable?: bool} $page */

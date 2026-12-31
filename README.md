@@ -228,6 +228,29 @@ $url = $render['output_url'];
 | `renders()` | `create`, `get`, `list`, `wait` |
 | `ai()` | `models`, `estimate`, `generate`, `get`, `wait` |
 | `brandKits()` | `list`, `get` |
+| `video()` | clips on a design's timeline (0.7.0): `clips`, `clipsIn`, `add`, `update`, `trim`, `speed`, `volume`, `reorder`, `remove`, `split` |
+| `audio()` | a design's soundtrack (0.7.0): `tracks`, `tracksIn`, `add`, `update`, `volume`, `fade`, `reorder`, `remove` |
+| `erasers()` `fills()` `headshots()` `detectors()` `cartoons()` | the photo studios (0.7.0), each with `options`, `list`, `create`, `update`, `delete`, `marketplace`, `sell`, plus its own runs |
+| `threeD()` | 3D Element Studio (0.7.0): 19 calls, from `options` and `library` to `render`, `build`, `fromPicture` and `place` |
+| `motionGraphics()` | 0.7.0: `options`, `list`, `get`, `create`, `update`, `delete`, `marketplace`, `generate`, `place`, `set`, `sell` |
+| `stories()` | 0.7.0: `options`, `outline`, `build`, `get`, `media`, `estimateMedia`, `marketplace`, `sell`, and `formats()` |
+| `pdfs()` | 0.7.0: `options`, `list`, `get`, `render`, `tool`, `open`, `delete`, `marketplace` |
+| `stickyNotes()` | 0.7.0: `options`, `list`, `create`, `update`, `delete`, `papers`, `write`, `place`, `marketplace`, `sell` |
+| `boards()` | whiteboards (0.7.0), which save against their own revision: `create`, `get`, `update` |
+| `documents()` `sheets()` `presentations()` `notes()` | the writing modes (0.7.0) |
+
+Clips and audio tracks are parts of a design document, so there is no separate video
+or audio endpoint: `video()` and `audio()` compile to the same operations the editors
+use, and anyone with the design open sees the change live.
+
+```php
+$clips = $huefold->video()->clips($designId);
+$huefold->video()->trim($designId, $clips[0]['id'], start: 1.5, end: 6.0);
+$huefold->audio()->add($designId, ['id' => 'bed', 'src' => $url, 'volume' => 0.4]);
+```
+
+A whiteboard is the exception: it keeps its own revision, so `applyOperations` refuses
+one and `boards()->update()` takes the revision you read.
 
 A list answers `['data' => […], 'meta' => ['next_cursor' => …, 'has_more' => …]]`; everything
 else answers the object itself. A refusal throws `HueFoldException` with HueFold's own

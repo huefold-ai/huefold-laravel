@@ -10,9 +10,14 @@ class Designs extends Resource
         return $this->client->page('/designs', $query);
     }
 
-    public function get(string $id): array
+    /**
+     * One design. With $includeDocument the reply carries the whole document —
+     * pages, elements, `timeline.clips` and `audioTracks` — which is what the
+     * video() and audio() resources read.
+     */
+    public function get(string $id, bool $includeDocument = false): array
     {
-        return $this->client->data('GET', '/designs/'.self::id($id));
+        return $this->client->data('GET', '/designs/'.self::id($id), $includeDocument ? ['include_document' => true] : []);
     }
 
     /** Every page and element with its id: read this before editing. */
